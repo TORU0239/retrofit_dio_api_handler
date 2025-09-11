@@ -1,4 +1,4 @@
-import 'package:retrofit_dio_example/core/errors/exceptions.dart';
+import 'package:retrofit_dio_example/core/network/error_mapper.dart';
 
 import '../models/user.dart';
 import '../remote/user_api.dart';

@@ -1,48 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-
-sealed class AppException implements Exception {
-  const AppException(this.message, [this.stackTrace]);
-  final String message;
-  final StackTrace? stackTrace;
-
-  @override
-  String toString() => '$runtimeType: $message';
-}
-
-class NetworkException extends AppException {
-  const NetworkException(super.message, [super.st]);
-}
-
-class HttpException extends AppException {
-  const HttpException({
-    required String message,
-    this.statusCode,
-    this.data,
-    this.headers,
-    StackTrace? stackTrace,
-  }) : super(message, stackTrace);
-
-  final int? statusCode;
-  final dynamic data;
-  final Headers? headers;
-}
-
-class CancelledException extends AppException {
-  const CancelledException(super.message, [super.st]);
-}
-
-class CertificateException extends AppException {
-  const CertificateException(super.message, [super.st]);
-}
-
-class SerializationException extends AppException {
-  const SerializationException(super.message, [super.st]);
-}
-
-class UnknownException extends AppException {
-  const UnknownException(super.message, [super.st]);
-}
+import 'package:retrofit_dio_example/core/errors/app_exception.dart';
 
 /// Convert any error to a domain-friendly AppException.
 AppException mapError(Object error, [StackTrace? st]) {
@@ -77,7 +35,6 @@ AppException mapError(Object error, [StackTrace? st]) {
         );
 
       case DioExceptionType.unknown:
-        // Could still be a SocketException etc.
         final underlying = error.error;
         if (underlying is SocketException) {
           return NetworkException('No internet connection', st ?? error.stackTrace);
@@ -102,20 +59,14 @@ String? _serverMessage(dynamic data) {
 
   try {
     if (data is Map<String, dynamic>) {
-      // common fields: message, error, detail, errors[0].message
-      final keys = ['message', 'error', 'detail', 'title'];
-      for (final k in keys) {
+      for (final k in ['message', 'error', 'detail', 'title']) {
         final v = data[k];
-        if (v is String && v.trim().isNotEmpty) {
-          return v;
-        }
+        if (v is String && v.trim().isNotEmpty) return v;
       }
       final errors = data['errors'];
       if (errors is List && errors.isNotEmpty) {
         final first = errors.first;
-        if (first is Map && first['message'] is String) {
-          return first['message'] as String;
-        }
+        if (first is Map && first['message'] is String) return first['message'] as String;
         if (first is String) return first;
       }
     }

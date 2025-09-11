@@ -8,6 +8,8 @@ import '../../users/data/remote/user_api.dart';
 import '../../users/data/repositories/user_repository.dart';
 import '../../users/data/models/user.dart';
 
+import 'snapshot_helpers.dart';
+
 class UserPage extends StatefulWidget {
   const UserPage({super.key});
 
@@ -40,50 +42,31 @@ class _UserPageState extends State<UserPage> {
       ),
       body: FutureBuilder<List<User>>(
         future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Error: ${snapshot.error}',
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
-
-          final users = snapshot.data ?? [];
-          if (users.isEmpty) {
-            return const Center(child: Text('No users found.'));
-          }
-
-          return ListView.separated(
-            itemCount: users.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final user = users[index];
-              return ListTile(
-                title: Text(user.name),
-                subtitle: Text('${user.email} • ${user.address.city}'),
-                trailing: Text('#${user.id}'),
-                onTap: () {
-                  // Handle user tap, e.g., navigate to user details page
-                  var snackbar = SnackBar(
-                    content: Text('Tapped on ${user.name}'),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(snackbar);
-                },
-              );
-            },
-          );
-        },
+        builder: (context, snapshot) => buildSnapshot<List<User>>(
+          snapshot: snapshot,
+          dataBuilder: _buildUsersList,
+        ),
       ),
+    );
+  }
+
+  Widget _buildUsersList(List<User> users) {
+    return ListView.separated(
+      itemCount: users.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final user = users[index];
+        return ListTile(
+          title: Text(user.name),
+          subtitle: Text('${user.email} • ${user.address.city}'),
+          trailing: Text('#${user.id}'),
+          onTap: () {
+            // Handle user tap, e.g., navigate to user details page
+            var snackbar = SnackBar(content: Text('Tapped on ${user.name}'));
+            ScaffoldMessenger.of(context).showSnackBar(snackbar);
+          },
+        );
+      },
     );
   }
 }
