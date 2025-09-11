@@ -6,7 +6,7 @@ part 'user.g.dart';
 class User {
   final int id;
   final String name;
-  final String emaill;
+  final String email;
   final Address address;
   final String phone;
   final String website;
@@ -15,7 +15,7 @@ class User {
   const User({
     required this.id,
     required this.name,
-    required this.emaill,
+    required this.email,
     required this.address,
     required this.phone,
     required this.website,

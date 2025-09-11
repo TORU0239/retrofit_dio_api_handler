@@ -9,7 +9,7 @@ part of 'user.dart';
 User _$UserFromJson(Map<String, dynamic> json) => User(
   id: (json['id'] as num).toInt(),
   name: json['name'] as String,
-  emaill: json['emaill'] as String,
+  email: json['email'] as String,
   address: Address.fromJson(json['address'] as Map<String, dynamic>),
   phone: json['phone'] as String,
   website: json['website'] as String,
@@ -19,7 +19,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
-  'emaill': instance.emaill,
+  'email': instance.email,
   'address': instance.address,
   'phone': instance.phone,
   'website': instance.website,
