@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'token_provider.dart';
+import '../token_provider.dart';
 
 /// Controls whether auth is applied to a request.
 typedef ShouldAttachAuth = bool Function(RequestOptions options);
@@ -72,7 +72,7 @@ class AuthInterceptor extends Interceptor {
 
         if (newToken != null && newToken.isNotEmpty) {
           // Persist and retry the original request with new token
-          await _tokenProvider.updateToken(newToken);
+          await _tokenProvider.updateAccessToken(newToken);
 
           final newHeaders = Map<String, dynamic>.from(opts.headers);
           newHeaders['Authorization'] = 'Bearer $newToken';
