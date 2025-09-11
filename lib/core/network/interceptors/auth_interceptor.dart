@@ -1,15 +1,9 @@
 import 'package:dio/dio.dart';
 import '../token_provider.dart';
 
-/// Controls whether auth is applied to a request.
 typedef ShouldAttachAuth = bool Function(RequestOptions options);
-
-/// Refreshes the token when a request fails with 401 (optional).
-/// Return the new token (or null if refresh failed or not applicable).
 typedef TokenRefresher = Future<String?> Function();
 
-/// Adds Authorization: Bearer <token> to outgoing requests.
-/// Optionally performs a single, concurrent-safe refresh on 401 and retries the request.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({
     required Dio dio,
@@ -27,9 +21,7 @@ class AuthInterceptor extends Interceptor {
   final ShouldAttachAuth _shouldAttachAuth;
   final TokenRefresher? _refresher;
 
-  // Ensures only one refresh runs at a time; others await the same Future.
   Future<String?>? _refreshing;
-
   static const _kRetriedFlag = '__retried';
 
   @override
@@ -56,22 +48,16 @@ class AuthInterceptor extends Interceptor {
     final alreadyRetried = (opts.extra[_kRetriedFlag] == true);
     final shouldAttach = _shouldAttachAuth(opts);
 
-    // Only attempt refresh if:
-    // - We have a refresher
-    // - Response is 401
-    // - This request uses auth and hasn't been retried
     if (_refresher != null &&
         isUnauthorized &&
         shouldAttach &&
         !alreadyRetried) {
       try {
-        // Start or await single refresh
-        _refreshing ??= _refresher!();
+        _refreshing ??= _refresher();
         final newToken = await _refreshing;
         _refreshing = null;
 
         if (newToken != null && newToken.isNotEmpty) {
-          // Persist and retry the original request with new token
           await _tokenProvider.updateAccessToken(newToken);
 
           final newHeaders = Map<String, dynamic>.from(opts.headers);
@@ -91,10 +77,10 @@ class AuthInterceptor extends Interceptor {
           final retryExtra = Map<String, dynamic>.from(opts.extra);
           retryExtra[_kRetriedFlag] = true;
 
+          final url = opts.uri.toString();
           final response = await _dio.request(
-            opts.path,
+            url,
             data: opts.data,
-            queryParameters: opts.queryParameters,
             options: retryOptions.copyWith(extra: retryExtra),
             cancelToken: opts.cancelToken,
           );
@@ -103,7 +89,6 @@ class AuthInterceptor extends Interceptor {
           return;
         }
       } catch (_) {
-        // Fall through to original error if refresh fails
         _refreshing = null;
       }
     }

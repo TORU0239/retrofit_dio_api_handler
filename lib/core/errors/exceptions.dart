@@ -62,18 +62,14 @@ AppException mapError(Object error, [StackTrace? st]) {
         return NetworkException('Connection error', st ?? error.stackTrace);
 
       case DioExceptionType.badCertificate:
-        return CertificateException(
-          'Bad TLS certificate',
-          st ?? error.stackTrace,
-        );
+        return CertificateException('Bad TLS certificate', st ?? error.stackTrace);
 
       case DioExceptionType.cancel:
         return CancelledException('Request cancelled', st ?? error.stackTrace);
 
       case DioExceptionType.badResponse:
         return HttpException(
-          message:
-              _serverMessage(data) ?? 'Server error (${status ?? 'unknown'})',
+          message: _serverMessage(data) ?? 'Server error (${status ?? 'unknown'})',
           statusCode: status,
           data: data,
           headers: error.response?.headers,
@@ -84,15 +80,9 @@ AppException mapError(Object error, [StackTrace? st]) {
         // Could still be a SocketException etc.
         final underlying = error.error;
         if (underlying is SocketException) {
-          return NetworkException(
-            'No internet connection',
-            st ?? error.stackTrace,
-          );
+          return NetworkException('No internet connection', st ?? error.stackTrace);
         }
-        return UnknownException(
-          'Unknown network error',
-          st ?? error.stackTrace,
-        );
+        return UnknownException('Unknown network error', st ?? error.stackTrace);
     }
   }
 
@@ -126,7 +116,6 @@ String? _serverMessage(dynamic data) {
         if (first is Map && first['message'] is String) {
           return first['message'] as String;
         }
-
         if (first is String) return first;
       }
     }
@@ -145,3 +134,4 @@ Future<T> guard<T>(Future<T> Function() task) async {
     throw mapError(e, st);
   }
 }
+

@@ -1,6 +1,7 @@
 abstract class TokenProvider {
   Future<String?> getAccessToken();
-  Future<void> updateAccessToken(String token) async {}
+  /// Persist the latest access token; pass null to clear.
+  Future<void> updateAccessToken(String? token) async {}
 }
 
 // Simple in-memory implementation of TokenProvider for demonstration purposes.
@@ -13,7 +14,8 @@ class InMemoryTokenProvider implements TokenProvider {
   Future<String?> getAccessToken() async => _token;
 
   @override
-  Future<void> updateAccessToken(String token) async {
+  Future<void> updateAccessToken(String? token) async {
     _token = token;
   }
 }
+
